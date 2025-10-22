@@ -36,3 +36,7 @@ typing_extensions==4.14.1
 tzdata==2025.2
 urllib3==2.5.0
 wikipedia==1.4.0
+
+# AI Business Analyst dependencies
+openai>=1.48.0
+xhtml2pdf>=0.2.15
