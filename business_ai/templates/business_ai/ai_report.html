@@ -1,0 +1,165 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AI Business Analyst Report</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    .card { margin-bottom: 1rem; }
+    .summary { white-space: pre-wrap; }
+    @media print {
+      .no-print { display: none; }
+    }
+  </style>
+</head>
+<body>
+  {% include 'navbar.html' %}
+
+  <div class="container py-3">
+    <div class="d-flex flex-wrap align-items-center justify-content-between mb-3">
+      <h3 class="mb-2">AI Business Analyst</h3>
+      <div class="no-print">
+        <a href="{% url 'ai_report_pdf' %}?{{ request.META.QUERY_STRING }}" class="btn btn-outline-primary btn-sm">Export PDF</a>
+      </div>
+    </div>
+
+    <div class="row g-3">
+      <div class="col-12 col-lg-8">
+        <div class="card h-100">
+          <div class="card-body">
+            <h5 class="card-title">Revenue Trend (last 30 days)</h5>
+            <canvas id="revenueChart" height="120"></canvas>
+          </div>
+        </div>
+      </div>
+      <div class="col-12 col-lg-4">
+        <div class="card h-100">
+          <div class="card-body">
+            <h5 class="card-title">Summary</h5>
+            <p class="summary mb-0">{{ insights.summary }}</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12 col-lg-4">
+        <div class="card h-100">
+          <div class="card-body">
+            <h6 class="card-title">Growth</h6>
+            <ul class="mb-0">
+              <li><strong>30d vs prev 30d</strong>: {{ insights.growth.d30_vs_prev_d30|default:0|floatformat:1 }}%</li>
+              <li><strong>7d vs prev 7d</strong>: {{ insights.growth.d7_vs_prev_d7|default:0|floatformat:1 }}%</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12 col-lg-4">
+        <div class="card h-100">
+          <div class="card-body">
+            <h6 class="card-title">Best Sellers</h6>
+            <ol class="mb-0">
+              {% for p in insights.best_sellers %}
+                <li>{{ p.name }} — {{ p.count }} orders, {{ p.revenue }}</li>
+              {% empty %}
+                <li>No data</li>
+              {% endfor %}
+            </ol>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12 col-lg-4">
+        <div class="card h-100">
+          <div class="card-body">
+            <h6 class="card-title">Low Sellers</h6>
+            <ol class="mb-0">
+              {% for p in insights.low_sellers %}
+                <li>{{ p.name }} — {{ p.count }} orders, {{ p.revenue }}</li>
+              {% empty %}
+                <li>No data</li>
+              {% endfor %}
+            </ol>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12">
+        <div class="card">
+          <div class="card-body">
+            <h6 class="card-title">Recommendations</h6>
+            <div class="row">
+              <div class="col-12 col-md-4">
+                <h6>Pricing</h6>
+                <ul>
+                  {% for r in insights.recommendations.pricing %}
+                    <li>{{ r }}</li>
+                  {% empty %}
+                    <li>No suggestions</li>
+                  {% endfor %}
+                </ul>
+              </div>
+              <div class="col-12 col-md-4">
+                <h6>Discounts</h6>
+                <ul>
+                  {% for r in insights.recommendations.discounts %}
+                    <li>{{ r }}</li>
+                  {% empty %}
+                    <li>No suggestions</li>
+                  {% endfor %}
+                </ul>
+              </div>
+              <div class="col-12 col-md-4">
+                <h6>Stock</h6>
+                <ul>
+                  {% for r in insights.recommendations.stock %}
+                    <li>{{ r }}</li>
+                  {% empty %}
+                    <li>No suggestions</li>
+                  {% endfor %}
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const salesData = JSON.parse('{{ sales_payload_json|escapejs }}');
+    const daily = salesData.daily || [];
+    const labels = daily.map(d => d.date);
+    const revenues = daily.map(d => d.revenue);
+
+    const ctx = document.getElementById('revenueChart');
+    if (ctx && !{{ pdf_mode|default:False|yesno:"true,false" }}) {
+      new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [{
+            label: 'Revenue',
+            data: revenues,
+            borderColor: 'rgb(75, 192, 192)',
+            tension: 0.2,
+            fill: true,
+            backgroundColor: 'rgba(75, 192, 192, 0.1)'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            y: { beginAtZero: true }
+          }
+        }
+      });
+    }
+  </script>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
