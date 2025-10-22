@@ -1,0 +1,286 @@
+{% extends 'navbar.html' %}
+{% load static %}
+
+{% block title %}AI Business Analyst - Mobile{% endblock %}
+
+{% block extra_css %}
+<style>
+    .mobile-card {
+        background: white;
+        border-radius: 15px;
+        padding: 20px;
+        margin-bottom: 15px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    
+    .metric-mobile {
+        text-align: center;
+        padding: 15px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-radius: 10px;
+        margin-bottom: 15px;
+    }
+    
+    .insight-mobile {
+        background: #f8f9fa;
+        border-radius: 10px;
+        padding: 15px;
+        margin-bottom: 15px;
+        border-left: 4px solid #28a745;
+    }
+    
+    .recommendation-mobile {
+        background: #e3f2fd;
+        border-radius: 8px;
+        padding: 12px;
+        margin-bottom: 10px;
+        border-left: 3px solid #2196f3;
+    }
+    
+    .action-mobile {
+        background: #fff3e0;
+        border-radius: 8px;
+        padding: 12px;
+        margin-bottom: 10px;
+        border-left: 3px solid #ff9800;
+    }
+    
+    .chart-mobile {
+        background: white;
+        border-radius: 10px;
+        padding: 15px;
+        margin-bottom: 15px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    
+    .btn-mobile {
+        width: 100%;
+        padding: 12px;
+        border-radius: 25px;
+        margin-bottom: 10px;
+    }
+    
+    .btn-ai-mobile {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border: none;
+        color: white;
+    }
+    
+    .period-mobile {
+        background: white;
+        border-radius: 10px;
+        padding: 15px;
+        margin-bottom: 15px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    
+    .period-btn {
+        width: 100%;
+        margin-bottom: 5px;
+    }
+    
+    .ai-header {
+        text-align: center;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 20px;
+        border-radius: 15px;
+        margin-bottom: 20px;
+    }
+    
+    .ai-icon {
+        font-size: 3rem;
+        margin-bottom: 10px;
+    }
+    
+    .stats-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        margin-bottom: 20px;
+    }
+    
+    .stat-item {
+        background: white;
+        padding: 15px;
+        border-radius: 10px;
+        text-align: center;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    
+    .stat-number {
+        font-size: 1.5rem;
+        font-weight: bold;
+        color: #667eea;
+    }
+    
+    .stat-label {
+        font-size: 0.9rem;
+        color: #666;
+        margin-top: 5px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-3">
+    <!-- Mobile Header -->
+    <div class="ai-header">
+        <div class="ai-icon">🤖</div>
+        <h2>AI Business Analyst</h2>
+        <p class="mb-0">Smart insights for your business</p>
+    </div>
+
+    <!-- Period Selector -->
+    <div class="period-mobile">
+        <h5 class="mb-3">Analysis Period</h5>
+        <div class="row">
+            <div class="col-4">
+                <a href="?period=7" class="btn btn-outline-primary btn-sm period-btn {% if period_days == 7 %}active{% endif %}">7D</a>
+            </div>
+            <div class="col-4">
+                <a href="?period=30" class="btn btn-outline-primary btn-sm period-btn {% if period_days == 30 %}active{% endif %}">30D</a>
+            </div>
+            <div class="col-4">
+                <a href="?period=90" class="btn btn-outline-primary btn-sm period-btn {% if period_days == 90 %}active{% endif %}">90D</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Key Metrics -->
+    <div class="stats-grid">
+        <div class="stat-item">
+            <div class="stat-number">{{ sales_data.total_bookings }}</div>
+            <div class="stat-label">Bookings</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-number">${{ sales_data.total_revenue|floatformat:0 }}</div>
+            <div class="stat-label">Revenue</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-number">${{ sales_data.average_booking_value|floatformat:0 }}</div>
+            <div class="stat-label">Avg Value</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-number">{{ sales_data.package_stats|length }}</div>
+            <div class="stat-label">Packages</div>
+        </div>
+    </div>
+
+    <!-- AI Insights -->
+    <div class="mobile-card">
+        <h5 class="mb-3">🤖 AI Insights</h5>
+        {% if ai_insights.insights %}
+            {% for insight in ai_insights.insights %}
+                <div class="alert alert-info alert-sm">
+                    <i class="fas fa-lightbulb"></i> {{ insight }}
+                </div>
+            {% endfor %}
+        {% else %}
+            <p class="text-muted">No insights available.</p>
+        {% endif %}
+    </div>
+
+    <!-- Charts -->
+    {% if revenue_chart %}
+    <div class="chart-mobile">
+        <h5 class="mb-3">📊 Revenue Trend</h5>
+        <img src="data:image/png;base64,{{ revenue_chart }}" class="img-fluid" alt="Revenue Chart">
+    </div>
+    {% endif %}
+
+    {% if package_chart %}
+    <div class="chart-mobile">
+        <h5 class="mb-3">📈 Top Packages</h5>
+        <img src="data:image/png;base64,{{ package_chart }}" class="img-fluid" alt="Package Chart">
+    </div>
+    {% endif %}
+
+    <!-- Recommendations -->
+    <div class="mobile-card">
+        <h5 class="mb-3">💡 Recommendations</h5>
+        {% if ai_insights.recommendations %}
+            {% for rec in ai_insights.recommendations %}
+                <div class="recommendation-mobile">
+                    <i class="fas fa-arrow-right"></i> {{ rec }}
+                </div>
+            {% endfor %}
+        {% else %}
+            <p class="text-muted">No recommendations available.</p>
+        {% endif %}
+    </div>
+
+    <!-- Action Items -->
+    <div class="mobile-card">
+        <h5 class="mb-3">✅ Action Items</h5>
+        {% if ai_insights.action_items %}
+            {% for action in ai_insights.action_items %}
+                <div class="action-mobile">
+                    <i class="fas fa-check-circle"></i> {{ action }}
+                </div>
+            {% endfor %}
+        {% else %}
+            <p class="text-muted">No action items available.</p>
+        {% endif %}
+    </div>
+
+    <!-- Top Packages (Mobile List) -->
+    {% if sales_data.package_stats %}
+    <div class="mobile-card">
+        <h5 class="mb-3">🏆 Top Packages</h5>
+        {% for pkg in sales_data.package_stats|slice:":5" %}
+        <div class="d-flex justify-content-between align-items-center mb-2 p-2" style="background: #f8f9fa; border-radius: 8px;">
+            <div>
+                <strong>{{ pkg.package__name|truncatechars:25 }}</strong>
+                <br>
+                <small class="text-muted">{{ pkg.booking_count }} bookings</small>
+            </div>
+            <div class="text-end">
+                <span class="badge bg-primary">${{ pkg.total_revenue|floatformat:0 }}</span>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Export Options -->
+    <div class="mobile-card">
+        <h5 class="mb-3">📄 Export</h5>
+        <a href="{% url 'business_ai:export_pdf_report' %}?period={{ period_days }}" class="btn btn-ai-mobile btn-mobile">
+            <i class="fas fa-file-pdf"></i> Download PDF
+        </a>
+        <a href="{% url 'business_ai:ai_dashboard' %}?period={{ period_days }}" class="btn btn-outline-primary btn-mobile">
+            <i class="fas fa-desktop"></i> Desktop View
+        </a>
+    </div>
+
+    <!-- Back to Dashboard -->
+    <div class="text-center mt-4 mb-4">
+        <a href="{% url 'vendor_dashboard' %}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Back to Dashboard
+        </a>
+    </div>
+</div>
+
+<script>
+// Mobile-specific optimizations
+document.addEventListener('DOMContentLoaded', function() {
+    // Add touch feedback
+    const cards = document.querySelectorAll('.mobile-card, .stat-item');
+    cards.forEach(card => {
+        card.addEventListener('touchstart', function() {
+            this.style.transform = 'scale(0.98)';
+        });
+        card.addEventListener('touchend', function() {
+            this.style.transform = 'scale(1)';
+        });
+    });
+    
+    // Auto-refresh every 10 minutes on mobile
+    setInterval(function() {
+        location.reload();
+    }, 600000);
+});
+</script>
+{% endblock %}
