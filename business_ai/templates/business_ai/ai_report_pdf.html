@@ -1,0 +1,43 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <style>
+    body { font-family: DejaVu Sans, sans-serif; }
+    h2 { margin-bottom: 0.2rem; }
+    .section { margin-bottom: 1rem; }
+    .muted { color: #666; }
+    .table { width: 100%; border-collapse: collapse; }
+    .table th, .table td { border: 1px solid #ccc; padding: 6px; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <h2>AI Business Analyst Report</h2>
+  <div class="muted">{{ payload.shop }} — Currency: {{ payload.currency }}</div>
+
+  <div class="section">
+    <h3>Insights</h3>
+    <pre style="white-space: pre-wrap;">{{ insights }}</pre>
+  </div>
+
+  <div class="section">
+    <h3>Totals</h3>
+    <table class="table">
+      <thead>
+        <tr><th>Period</th><th>Revenue</th><th>Cost</th><th>Profit</th></tr>
+      </thead>
+      <tbody>
+        {% for k, v in payload.analytics.totals.items %}
+        <tr>
+          <td>{{ k|title }}</td>
+          <td>{{ v.revenue|floatformat:2 }}</td>
+          <td>{{ v.cost|floatformat:2 }}</td>
+          <td>{{ v.profit|floatformat:2 }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+</body>
+</html>
